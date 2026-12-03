@@ -11,7 +11,7 @@ symlinks to this file.
 
 ## What this package is
 
-The Swift implementation of dossier-format (pinned at `v2.2.0`): read, write, validate, migrate and render .dossier character and location bundles, and build a project's LOCATIONS page; the `dossier` CLI. See [REQUIREMENTS.md](REQUIREMENTS.md).
+The Swift implementation of dossier-format (pinned at `v3.0.0`): read, write, validate, migrate and render .dossier character and location bundles, and build a project's LOCATIONS page; the `dossier` CLI. See [REQUIREMENTS.md](REQUIREMENTS.md).
 Adopters integrating the libraries into an app or tool should read [docs/INTEGRATION.md](docs/INTEGRATION.md).
 
 ## Rules

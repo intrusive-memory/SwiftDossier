@@ -28,8 +28,9 @@ the two.
 
 dossier-format's specification, schemas, tier table, conformance fixtures, page
 template, field list, design tokens and LOCATIONS page template are written and tagged
-**`v2.2.0`** (2026-11-23), which adds accepting a stale asset (DF-100) to `v2.1.0`. This package
-pins `v2.2.0`; the Makefile's `DOSSIER_FORMAT_REF` names the revision. All of them are copied as
+**`v3.0.0`** (2026-12-03), which replaces "major" with "principal" (now with `costar`), keeps only
+the voice rows for under-five and background members and checks them against the minor-cast folder
+(DF-101, DF-102). This package pins `v3.0.0`; the Makefile's `DOSSIER_FORMAT_REF` names the revision. All of them are copied as
 resources: the field list in `DossierCore`, the templates and tokens in `Dossier`. The `dossier`
 CLI carries that template when it validates and renders (§4); `renderPage()` fills it.
 

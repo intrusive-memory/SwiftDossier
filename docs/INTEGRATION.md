@@ -122,6 +122,38 @@ its `model`, satisfies both `sample.neutral` rows. A `neutral` sample made from 
 only for its own size. `sample.range` and `voicePrompt` don't change. Without a member, no voice
 is hosted.
 
+### Principals and the minor cast (format 3.0.0)
+
+Only a **principal** gets a dossier: `lead`, `supporting`, `guest`, `narrator` and `costar`
+(§8.3, DF-101). Read the list from the table rather than restating it:
+
+```swift
+let table = try TierTable.bundled()
+table.principal                        // [.lead, .supporting, .guest, .narrator, .costar]
+try TierTable.isPrincipal(.underfive)  // false
+```
+
+An under-five or background member has no bundle. Its voice rows (`voicePrompt`, `vox.*`,
+`sample.neutral.*`) are checked against `CAST.md` and the **minor-cast folder**,
+`characters/minor-cast/voice/` beside `CAST.md` (DF-102); every other row is `none`.
+
+```swift
+let folder = cast.minorCastFolder                         // or MinorCastFolder(castDirectory:)
+folder.voxURL(character: "NIGHT PORTER")                  // …/voice/NIGHT PORTER.vox
+folder.neutralSampleURL(character: "NIGHT PORTER", model: "1.7b")
+                                                          // …/voice/sample-NIGHT PORTER-neutral-1.7b.m4a
+for entry in try cast.minorCastCompleteness() where !entry.report.isComplete {
+  print(entry.character, "missing", entry.report.missingRequired)
+}
+```
+
+A `vox` row is met when a `model` in the `.vox`'s `embeddings` contains the size, a neutral row
+when a sample's `<model>` contains it (both case-insensitively). A hosted voice (a `voices` key
+other than `voxalta`) meets both `vox` rows, and then any neutral sample of the member meets both
+neutral rows. A sample named without a model counts only for a hosted voice. A 2.x bundle such a
+member already has is still read and validated, but its assets don't count: its `completeness()`
+is the member's, it is never `W-INCOMPLETE`, and its page shows no completeness.
+
 ## 3. Validate and handle findings (`Dossier`)
 
 Validation never changes anything. It throws only when a resource bundled with the package
@@ -141,6 +173,9 @@ for finding in report.findings where finding.level == .error {
 }
 for entry in report.completeness where !entry.report.isComplete {
   print(entry.bundlePath, "missing", entry.report.missingRequired)
+}
+for entry in report.minorCast where !entry.report.isComplete {  // under-five and background
+  print(entry.character, "missing", entry.report.missingRequired)   // a report, not a finding
 }
 // report.exitStatus: 0 clean, 1 warnings only, 2 errors
 ```
@@ -492,8 +527,10 @@ Copies of a `DossierBundle` share no state: reopen to see another writer's chang
   writes its `.gitignore`.
 - **Write `CAST.md` through SwiftReparto.** SwiftDossier sets only a member's `role` and
   `manifest`, and only through Reparto.
-- **The format is 2.2.0.** This package pins dossier-format `v2.2.0`, which adds `accepted`
-  (DF-100) to 2.1.0.
+- **The format is 3.0.0.** This package pins dossier-format `v3.0.0`: principal replaces major,
+  and under-five and background voices live in the minor-cast folder (DF-101, DF-102).
+- **Make a dossier only for a principal.** `DossierBundle.create` refuses an under-five or
+  background role (`DossierWriteError.roleNotPrincipal`). Put their voices in the minor-cast folder.
 - **Don't write `.locations-page/` yourself, and don't commit it.** As with `.preview/`, the
   library owns the store and writes its `.gitignore`.
 - **`PROJECT.md` belongs to SwiftProyecto.** SwiftDossier reads its `locations` and `title`

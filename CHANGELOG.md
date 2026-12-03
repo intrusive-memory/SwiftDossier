@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased
+
+Implements dossier-format 3.0.0 (UD32, UD37, DF-101, DF-102).
+
+### Breaking
+
+- Pins dossier-format `v3.0.0` (2026-12-03) in place of `v2.2.0`. The bundled `tiers.json` has `formatVersion` 3, and its `major` key is now `principal`, which includes `costar`. `fields.json`'s `page.completeness` empty text is now "Completeness needs a principal role".
+- Under-five and background completeness follows §8.3: every row but the voice rows (`voicePrompt`, `vox.1.7b`, `vox.0.6b`, `sample.neutral.1.7b`, `sample.neutral.0.6b`) is `none`, and those are checked against `CAST.md` and the minor-cast folder, never a bundle. `DossierBundle.completeness()` and `completeness(tier:)` for those tiers return the member's minor-cast completeness, so a 2.x under-five bundle's own `.vox` and samples no longer count.
+- `W-INCOMPLETE` is reported only for a principal's bundle. An under-five or background bundle's page shows no completeness (the empty text) and an empty `page.missing`.
+- `DossierBundle.create` (and `dossier create`) refuses an under-five or background role with the new `DossierWriteError.roleNotPrincipal`: only a principal gets a dossier. A `switch` over `DossierWriteError` needs the new case.
+
+### Added
+
+- `TierTable` (DossierCore), the bundled `tiers.json`: `TierTable.bundled()`, `tiers`, `principal`, `isPrincipal(_:)`, the static `TierTable.isPrincipal(_:)`, and `voiceRowIDs`.
+- `MinorCastFolder` (DossierCore), the minor-cast folder `characters/minor-cast/` (DF-102): `relativePath`, `voiceRelativePath`, `url`, `voiceDirectory`; `voxFileName(character:)`, `neutralSampleFileName(character:model:)`, `voxURL(character:)`, `neutralSampleURL(character:model:)` for writers; `neutralSample(fileName:character:)` (`NeutralSampleName`), `existingVox(character:)`, `voxModels(character:)` and `neutralSamples(character:)` for readers; `completeness(of:)` and `completeness(of:tier:)`. A `.vox`'s `embeddings` are read from its ZIP archive, stored or deflated.
+- `Cast.minorCastFolder`, `Cast.minorCastCompleteness()` and `MemberCompleteness`; `Cast.Member.castDirectory`.
+- `ValidationReport.minorCast`: each under-five and background member's completeness, beside the findings (§14). `dossier validate --json` emits it as `minorCast`.
+
+### Changed
+
+- The conformance suite reads `conformance.json`'s new `minorCast` key and the renamed and new fixtures (`valid/non-ascii-costar`, `valid/minor-cast`, `valid/underfive-bundle`).
+
 ## 0.9.0
 
 ### Added
