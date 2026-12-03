@@ -5,7 +5,7 @@
 # through xcodebuild; SwiftPM's own drivers are not used in this project.
 
 # The pinned dossier-format revision: a tag, or a full commit hash. Defined ONLY here.
-DOSSIER_FORMAT_REF = v2.2.0
+DOSSIER_FORMAT_REF = v3.0.0
 DOSSIER_FORMAT_URL = https://github.com/intrusive-memory/dossier-format
 FIXTURES_DIR = .dossier-format
 

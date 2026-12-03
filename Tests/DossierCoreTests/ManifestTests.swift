@@ -31,7 +31,7 @@ struct ManifestTests {
     }
     // Every manifest.json under examples/, less not-JSON, not-object and E-VERSION.
     // The count is the pinned revision's. Another tree (SPEC_DIR) may have more fixtures.
-    if SpecTree.isOverridden { #expect(reencoded >= 169) } else { #expect(reencoded == 169) }
+    if SpecTree.isOverridden { #expect(reencoded >= 171) } else { #expect(reencoded == 171) }
   }
 
   @Test("Unknown top-level, asset and provenance keys survive a re-encode")

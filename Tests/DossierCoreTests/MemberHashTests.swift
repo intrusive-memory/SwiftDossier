@@ -47,9 +47,9 @@ struct MemberHashTests {
   /// Recon U-2. This package reads the node instead, but the question was whether a
   /// `JSONEncoder` encode of `CastMember` gives canonical JSON. The answer: only with
   /// both options, and on these fixtures, where every key is ASCII.
-  @Test("U-2: valid/non-ascii-underfive's member, and what JSONEncoder does with it")
-  func nonAsciiUnderfive() throws {
-    let (member, recorded) = try recordedHash("valid/non-ascii-underfive", "INÉS")
+  @Test("U-2: valid/non-ascii-costar's member, and what JSONEncoder does with it")
+  func nonAsciiCostar() throws {
+    let (member, recorded) = try recordedHash("valid/non-ascii-costar", "INÉS")
     #expect(member.hash == recorded)
     #expect(member.canonicalJSON.contains("characters/INÉS.dossier/manifest.json"))
 

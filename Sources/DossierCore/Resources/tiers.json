@@ -1,6 +1,6 @@
 {
-  "$comment": "docs/DOSSIER-FORMAT.md §8.3. Rows are 'asset' (a selected asset of the kind; with 'variants', one selected per variant) or 'check' (defined by ID in §8.3, where a hosted voice satisfies the vox and neutral-sample checks). Cells: required | recommended | none.",
-  "formatVersion": 2,
+  "$comment": "docs/DOSSIER-FORMAT.md §8.3. 'principal' lists the tiers that get a dossier; for the others ('underfive', 'background') only the voice rows can be other than 'none', and they are checked against CAST.md and the minor-cast folder, never a bundle (§8.3). Rows are 'asset' (a selected asset of the kind; with 'variants', one selected per variant) or 'check' (defined by ID in §8.3, where a hosted voice satisfies the vox and neutral-sample checks). Cells: required | recommended | none.",
+  "formatVersion": 3,
   "tiers": [
     "lead",
     "supporting",
@@ -10,11 +10,12 @@
     "underfive",
     "background"
   ],
-  "major": [
+  "principal": [
     "lead",
     "supporting",
     "guest",
-    "narrator"
+    "narrator",
+    "costar"
   ],
   "rows": [
     {
@@ -41,7 +42,7 @@
         "guest": "none",
         "narrator": "none",
         "costar": "required",
-        "underfive": "required",
+        "underfive": "none",
         "background": "none"
       }
     },
@@ -56,7 +57,7 @@
         "guest": "required",
         "narrator": "recommended",
         "costar": "required",
-        "underfive": "recommended",
+        "underfive": "none",
         "background": "none"
       }
     },
@@ -71,7 +72,7 @@
         "guest": "required",
         "narrator": "recommended",
         "costar": "required",
-        "underfive": "recommended",
+        "underfive": "none",
         "background": "none"
       }
     },
@@ -156,8 +157,8 @@
         "guest": "required",
         "narrator": "required",
         "costar": "required",
-        "underfive": "required",
-        "background": "required"
+        "underfive": "none",
+        "background": "none"
       }
     },
     {
@@ -172,7 +173,7 @@
         "narrator": "none",
         "costar": "none",
         "underfive": "none",
-        "background": "recommended"
+        "background": "none"
       }
     },
     {
@@ -284,7 +285,7 @@
         "guest": "required",
         "narrator": "required",
         "costar": "required",
-        "underfive": "required",
+        "underfive": "none",
         "background": "none"
       }
     }

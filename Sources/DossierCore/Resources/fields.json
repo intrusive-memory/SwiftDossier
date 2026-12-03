@@ -20,7 +20,7 @@
     "join": "'parts' read in order, with empty ones left out, joined by 'separator'. Empty when all are.",
     "provenance": "For each selected asset of 'kinds', in the manifest's assets order, its 'parts' with empty ones left out, joined by ' · '. Assets are joined by '; ', all on one line under the tab (§6). Empty when no asset is selected.",
     "findings": "The validator's findings (§14) at render time over the bundle without the page, as the embedded manifest describes it (§11), so the page being replaced is never among them.",
-    "tiers": "data/tiers.json at the CAST.md member's role (§8.3). A member with no role has no completeness, so page.completeness shows its empty text and page.missing is empty.",
+    "tiers": "data/tiers.json at the CAST.md member's role (§8.3). A member with no role, or whose role isn't one of data/tiers.json's principal tiers, has no completeness on the page, so page.completeness shows its empty text and page.missing is empty.",
     "footnotes": "The footnotes of CHARACTER.md's body (§9.3)."
   },
   "values": {
@@ -98,7 +98,7 @@
         "key": "page.completeness",
         "label": "Completeness",
         "kind": "text",
-        "emptyText": "Completeness needs a role",
+        "emptyText": "Completeness needs a principal role",
         "source": {
           "from": "tiers",
           "show": "count",
