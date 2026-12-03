@@ -124,11 +124,16 @@ public struct ValidationReport: Sendable, Equatable {
   /// One entry per bundle whose completeness is defined, which takes a `CAST.md` member
   /// with a `role` and a readable version 2 manifest (§8.3, Appendix A).
   public let completeness: [BundleCompleteness]
+  /// Each under-five and background member's completeness, in `CAST.md` order, checked against
+  /// `CAST.md` and the minor-cast folder (§8.3, §14). It is not a finding: an incomplete one is
+  /// never `W-INCOMPLETE` and changes no verdict. Empty when no `CAST.md` was read.
+  public let minorCast: [MemberCompleteness]
 
   /// A report.
-  package init(findings: [Finding], completeness: [BundleCompleteness]) {
+  package init(findings: [Finding], completeness: [BundleCompleteness], minorCast: [MemberCompleteness] = []) {
     self.findings = findings
     self.completeness = completeness
+    self.minorCast = minorCast
   }
 
   /// 0 clean, 1 warnings only, 2 errors.

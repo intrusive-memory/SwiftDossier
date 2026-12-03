@@ -33,7 +33,9 @@ extension DossierBundle {
   ///
   /// - Parameters:
   ///   - character: The name, as typed. It's canonicalized (§2).
-  ///   - role: The tier (§8.3).
+  ///   - role: The tier (§8.3). It must be principal: a writer must not create a bundle for an
+  ///     under-five or background member (DF-101), so those are refused with
+  ///     ``DossierWriteError/roleNotPrincipal(_:)``.
   ///   - directory: Where the bundle goes, by convention `characters/`. Made if absent.
   ///   - castURL: The `CAST.md`. It must exist. `nil` leaves the bundle an orphan.
   ///   - beforeCastWrite: Given SD-12's report before anything is written, so a caller can
@@ -53,6 +55,7 @@ extension DossierBundle {
       throw DossierWriteError.nameNotAllowed(name: character, detail: error.localizedDescription)
     }
     guard let tier = CastRole(rawValue: role) else { throw DossierWriteError.roleNotATier(role) }
+    guard try TierTable.isPrincipal(tier) else { throw DossierWriteError.roleNotPrincipal(role) }
     let bundleURL = directory.appendingPathComponent(name + ".dossier", isDirectory: true)
     try refuseCollision(of: name, in: directory, at: bundleURL)
 

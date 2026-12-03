@@ -504,10 +504,15 @@ struct CharacterDescriptionTests {
     #expect(costar.issues == [], "\(costar.issues)")
     #expect(costar.exitStatus == 0)
 
-    let bareCostar = try Fixture.bundle(description: Fixture.withFrontMatter(role: "underfive", sections: ["Logline"])).checkDescription()
+    let bareCostar = try Fixture.bundle(description: Fixture.withFrontMatter(role: "costar", sections: ["Logline"])).checkDescription()
     #expect(bareCostar.issues.map(\.message).sorted() == [
       "description.short: no Appearance section", "description.short: no Voice & Speech section",
     ])
+
+    // Format 3.0.0 (DF-101): an under-five has no bundle, so tiers.json asks nothing of CHARACTER.md.
+    let underfive = try Fixture.bundle(description: Fixture.withFrontMatter(role: "underfive", sections: ["Logline"])).checkDescription()
+    #expect(underfive.exitStatus == 0)
+    #expect(underfive.sections.allSatisfy { $0.level == CompletenessReport.Level.none })
 
     let background = try Fixture.bundle(description: Fixture.withFrontMatter(role: "background", sections: [])).checkDescription()
     #expect(background.exitStatus == 0)
