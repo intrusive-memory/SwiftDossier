@@ -46,6 +46,20 @@ public struct ManifestPointer: Sendable, Equatable {
   }
 }
 
+/// One under-five or background member's completeness (§8.3, §14).
+public struct MemberCompleteness: Sendable, Equatable {
+  /// The member's `character`, exactly as written.
+  public let character: String
+  /// Every row of `tiers.json` with its state.
+  public let report: CompletenessReport
+
+  /// A member's completeness.
+  public init(character: String, report: CompletenessReport) {
+    self.character = character
+    self.report = report
+  }
+}
+
 /// A project's `CAST.md`, where discovery starts (§3).
 public struct Cast: Sendable {
   /// One entry of the `cast` list.
@@ -57,6 +71,9 @@ public struct Cast: Sendable {
     /// The provider keys of `voices`, spelled as written. Reparto lowercases them and
     /// drops some, so a writer reporting that (SD-12) reads them here.
     package let voiceProviderSpellings: [String]
+    /// The directory holding the `CAST.md` the member was read from: where its `manifest:` and
+    /// the minor-cast folder (``MinorCastFolder``) are found.
+    public let castDirectory: URL
 
     /// §7's canonical JSON of this member.
     public var canonicalJSON: String { normalForm.canonicalEncoded() }
@@ -106,7 +123,8 @@ public struct Cast: Sendable {
     let members = zip(document.cast, nodes).map { fields, node in
       Member(
         fields: fields, normalForm: MemberHash.normalForm(of: node),
-        voiceProviderSpellings: MemberHash.voiceProviderSpellings(of: node))
+        voiceProviderSpellings: MemberHash.voiceProviderSpellings(of: node),
+        castDirectory: url.deletingLastPathComponent())
     }
     return Cast(url: url, members: members)
   }
@@ -127,6 +145,21 @@ public struct Cast: Sendable {
   public func manifestURL(of member: Member) -> URL? {
     guard let pointer = member.pointer else { return nil }
     return pointer.segments.reduce(directory) { $0.appendingPathComponent($1) }
+  }
+
+  /// The project's minor-cast folder, `characters/minor-cast/` beside this `CAST.md` (§8.3, DF-102).
+  public var minorCastFolder: MinorCastFolder { MinorCastFolder(castDirectory: directory) }
+
+  /// Each under-five and background member's completeness, in document order, checked against
+  /// `CAST.md` and the minor-cast folder (§8.3, §14). A member with no `role`, or a principal
+  /// one, isn't listed. This is a report, never a finding.
+  ///
+  /// - Throws: ``DossierError/resourceUnreadable(_:)`` when `tiers.json` can't be read.
+  public func minorCastCompleteness() throws -> [MemberCompleteness] {
+    let folder = minorCastFolder
+    return try members.compactMap { member in
+      try folder.completeness(of: member).map { MemberCompleteness(character: member.character, report: $0) }
+    }
   }
 
   /// Opens the bundle a member points at, or returns `nil` when it has no dossier.

@@ -35,7 +35,7 @@ struct ChecksumTests {
       verified += 1
     }
     // The count is the pinned revision's. Another tree (SPEC_DIR) may have more fixtures.
-    if SpecTree.isOverridden { #expect(verified >= 153) } else { #expect(verified == 153) }
+    if SpecTree.isOverridden { #expect(verified >= 155) } else { #expect(verified == 155) }
   }
 
   @Test("The two E-CHECKSUM fixtures fail, including a path-order sum in a v2 manifest")

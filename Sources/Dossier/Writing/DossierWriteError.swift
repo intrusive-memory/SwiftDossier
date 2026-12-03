@@ -72,6 +72,10 @@ public enum DossierWriteError: Error, Equatable, Sendable, LocalizedError {
   case nameNotAllowed(name: String, detail: String)
   /// A role that isn't a tier (§8.3).
   case roleNotATier(String)
+  /// A role that isn't principal (§8.3, DF-101): only a principal gets a dossier, and a writer
+  /// must not create a bundle for an under-five or background member. Their voices go in the
+  /// minor-cast folder (`MinorCastFolder`).
+  case roleNotPrincipal(String)
   /// A bundle of this name is already there.
   case bundleExists(String)
   /// A bundle's name differs from this one's only by case (§2).
@@ -147,6 +151,8 @@ public enum DossierWriteError: Error, Equatable, Sendable, LocalizedError {
     case .faceEncodeFailed: return "The crop couldn't be encoded as PNG"
     case .nameNotAllowed(let name, let detail): return "The name \"\(name)\" can't be used: \(detail)"
     case .roleNotATier(let role): return "\(role) isn't a tier"
+    case .roleNotPrincipal(let role):
+      return "\(role) isn't a principal tier, and only a principal gets a dossier"
     case .bundleExists(let path): return "A bundle is already at \(path)"
     case .bundleNameCollision(let name, let existing):
       return "\(name) differs from the existing bundle \(existing) only by case"

@@ -142,6 +142,12 @@ struct ValidateCommand: DossierSubcommand {
             },
           ]
         },
+        "minorCast": report.minorCast.map { entry -> [String: Any] in
+          [
+            "character": entry.character, "tier": entry.report.tier.rawValue,
+            "isComplete": entry.report.isComplete, "missingRequired": entry.report.missingRequired,
+          ]
+        },
       ]
       if bundle == nil, let cast { object["members"] = memberLines(cast: fileURL(cast)) }
       io.emit(object)

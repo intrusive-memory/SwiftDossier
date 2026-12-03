@@ -8,7 +8,7 @@ struct CreateCommand: DossierSubcommand {
     commandName: "create", abstract: "Make an empty bundle, and add its member to CAST.md through Reparto.")
 
   @Argument(help: "The character's name, as typed. It is canonicalized.") var name: String
-  @Option(help: "The tier: lead, costar, supporting, guest or background.") var role: String
+  @Option(help: "The tier, a principal one: lead, supporting, guest, narrator or costar.") var role: String
   @Option(name: .customLong("in"), help: "The directory the bundle goes in, by convention characters/.")
   var directory: String
   @Option(help: "The CAST.md to update. Without one the bundle is an orphan.") var cast: String?

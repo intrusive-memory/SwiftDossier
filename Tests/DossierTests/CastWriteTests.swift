@@ -328,6 +328,25 @@ struct CastWriteTests {
     }
   }
 
+  @Test("DF-101: only a principal gets a dossier, so under-five and background are refused, and nothing is written",
+    arguments: ["underfive", "background"])
+  func minorRoleRefused(role: String) throws {
+    let project = try SyntheticProject(castText: "---\ntype: cast\nschemaVersion: 1\ncast: []\n---\n")
+    let bytes = try project.castBytes()
+    #expect(throws: DossierWriteError.roleNotPrincipal(role)) {
+      try DossierBundle.create(character: "THE TINKER", role: role, in: project.characters, cast: project.cast)
+    }
+    #expect(try FileManager.default.contentsOfDirectory(atPath: project.characters.path).isEmpty)
+    #expect(try project.castBytes() == bytes)
+  }
+
+  @Test("DF-101: a costar is principal, so it gets a dossier")
+  func costarCreated() throws {
+    let project = try SyntheticProject()
+    let created = try DossierBundle.create(character: "THE TINKER", role: "costar", in: project.characters)
+    #expect(created.bundle.manifest.role == "costar")
+  }
+
   @Test("§2: a name differing from an existing bundle's only by case is refused, and the same name too")
   func caseCollision() throws {
     let project = try SyntheticProject(castText: "---\ntype: cast\nschemaVersion: 1\ncast: []\n---\n")

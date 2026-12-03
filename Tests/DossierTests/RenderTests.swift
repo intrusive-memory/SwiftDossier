@@ -441,7 +441,7 @@ struct RenderTests {
     let rendered = try withMember.renderPage()
     let reader = PageReader(text: String(decoding: try Data(contentsOf: rendered.url), as: UTF8.self))
     #expect(try reader.state(key: "page.completeness") == "empty")
-    #expect(try reader.element(key: "page.completeness").contains("Completeness needs a role"))
+    #expect(try reader.element(key: "page.completeness").contains("Completeness needs a principal role"))
     #expect(try reader.state(key: "page.missing") == "absent")
     #expect(try reader.state(key: "page.tier") == "absent")
   }
