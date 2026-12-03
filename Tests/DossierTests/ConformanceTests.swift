@@ -40,10 +40,19 @@ enum Conformance {
     let mayAlso: [String]
     let complete: Bool?
     let missingRequired: [String]?
+    /// Since format 3.0.0: each under-five and background member's completeness, checked against
+    /// `CAST.md` and the minor-cast folder (§8.3).
+    let minorCast: [MinorCastAssertion]?
     /// `examples/README.md`: `at` is the time to use as `now`, and `updating` is §5.7's answer.
     let updateStatus: UpdateAssertion?
     /// §16.6: the LOCATIONS page key, and whether the store already holds that page.
     let locationsPage: LocationsPageAssertion?
+
+    struct MinorCastAssertion: Decodable, Sendable {
+      let character: String
+      let complete: Bool
+      let missingRequired: [String]
+    }
 
     struct UpdateAssertion: Decodable, Sendable {
       let at: String
@@ -144,6 +153,14 @@ struct ConformanceTests {
       let found = try #require(measured, "no completeness for \(entry.bundle)")
       #expect(found.report.isComplete == complete)
       #expect(found.report.missingRequired == entry.missingRequired?.sorted())
+    }
+
+    if let minorCast = entry.minorCast {
+      #expect(report.minorCast.map(\.character) == minorCast.map(\.character))
+      for (measured, expected) in zip(report.minorCast, minorCast) {
+        #expect(measured.report.isComplete == expected.complete, "\(expected.character)")
+        #expect(measured.report.missingRequired == expected.missingRequired.sorted(), "\(expected.character)")
+      }
     }
 
     if let assertion = entry.locationsPage {

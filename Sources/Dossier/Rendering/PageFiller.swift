@@ -379,8 +379,9 @@ final class PageFiller {
   }
 
   /// Field rules 4 and 6. The `dossier` row is this page, which the embedded manifest leaves out.
+  /// A member whose role isn't principal has no completeness on the page (§8.3, rule 4).
   private func tierValue(_ source: JSONObject) throws -> Value {
-    guard let report = try bundle.completeness() else { return nil }
+    guard let report = try bundle.completeness(), try TierTable.isPrincipal(report.tier) else { return nil }
     let required = report.rows.filter { $0.level == .required }
     let pageRow = "dossier"
     switch source["show"]?.stringValue {

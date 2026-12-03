@@ -48,7 +48,7 @@ struct CanonicalNameTests {
       let bundle = try DossierBundle.open(at: Fixtures.bundleURL(of: entry))
       #expect(!CanonicalName.isCanonical(bundle.manifest.character), "\(path)")
     }
-    let valid = try #require(try Fixtures.conformance().fixtures.first { $0.path == "valid/non-ascii-underfive" })
+    let valid = try #require(try Fixtures.conformance().fixtures.first { $0.path == "valid/non-ascii-costar" })
     let bundle = try DossierBundle.open(at: Fixtures.bundleURL(of: valid))
     #expect(CanonicalName.isCanonical(bundle.manifest.character))
   }

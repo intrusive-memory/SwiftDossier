@@ -81,7 +81,7 @@ struct DossierBundleTests {
 
   @Test("A bundle name with non-ASCII and # characters resolves on disk")
   func awkwardNames() throws {
-    let cast = try Cast.load(Fixtures.project("valid/non-ascii-underfive").appendingPathComponent("CAST.md"))
+    let cast = try Cast.load(Fixtures.project("valid/non-ascii-costar").appendingPathComponent("CAST.md"))
     let bundle = try #require(try cast.openBundle(for: cast.members[0]))
     #expect(bytes(bundle.manifest.character) == bytes("IN\u{00C9}S"))
     let hash = try DossierBundle.open(

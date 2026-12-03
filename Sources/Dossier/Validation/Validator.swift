@@ -98,6 +98,7 @@ private struct ProjectValidation {
 
   private var findings: [Finding] = []
   private var completeness: [ValidationReport.BundleCompleteness] = []
+  private var minorCast: [MemberCompleteness] = []
   /// The directories §3 and §16.2 list for orphans, relative to the project directory.
   private var scanned: [[String]] = []
   /// Every bundle an entry of either index points at, relative to the project directory, as NFC
@@ -128,7 +129,7 @@ private struct ProjectValidation {
     if let castURL { try checkCast(castURL, schemas: schemas) }
     try checkLocations(schemas: schemas)
     findings += orphanFindings()
-    return ValidationReport(findings: findings, completeness: completeness)
+    return ValidationReport(findings: findings, completeness: completeness, minorCast: minorCast)
   }
 
   /// §3: `CAST.md`'s members.
@@ -141,6 +142,8 @@ private struct ProjectValidation {
       return
     }
     scanned.append(["characters"])
+    // §8.3, §14: the under-five and background members' completeness, beside the findings.
+    minorCast = try cast.minorCastCompleteness()
     for member in cast.members {
       guard let pointer = member.pointer, pointer.namesManifest else { continue }
       pointedAt.insert(Self.key(Array(pointer.segments.dropLast())))
@@ -625,10 +628,12 @@ private struct BundleValidation {
     }
   }
 
-  /// §8.3. Every missing row is its own finding, named by its ID.
+  /// §8.3. Every missing row is its own finding, named by its ID. Only a principal's bundle can
+  /// be `W-INCOMPLETE` (§14): an under-five or background member's completeness is the member's,
+  /// checked against the minor-cast folder, and is reported without a finding.
   private mutating func checkCompleteness(_ bundle: DossierBundle) throws {
     completeness = try bundle.completeness()
-    guard let completeness else { return }
+    guard let completeness, try TierTable.isPrincipal(completeness.tier) else { return }
     for row in completeness.missingRequired {
       add(.incomplete, "Missing the required row \(row) for \(completeness.tier.rawValue)", path: nil)
     }
