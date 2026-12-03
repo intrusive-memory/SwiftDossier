@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 Implements dossier-format 3.0.0 (UD32, UD37, DF-101, DF-102).
 
