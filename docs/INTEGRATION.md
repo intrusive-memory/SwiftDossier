@@ -641,6 +641,16 @@ replace those lines. Ask `isEditable(key:)` on `CharacterDescription` or `Locati
 Sections are edited as a whole: `setSection(named:content:)` changes that section's content, its
 heading and every other section stay as written, and a section the file lacks is added at the end.
 
+### Notes under a field
+
+`CharacterEditor` shows what the file alone can't say, if you give it: a line under a field, by
+front-matter key, with a ✓ when it confirms the value.
+
+```swift
+CharacterEditor(text: $text)
+  .editorFieldNotes(["sampleLine": EditorFieldNote("Found in EP103, scene 4", isConfirmed: true)])
+```
+
 ### Suggestions in empty boxes (`SuggestiveTextEditor`)
 
 The section boxes of `CharacterEditor` and `LocationEditor` can suggest their own text. Give the
@@ -681,6 +691,21 @@ try location.write(to: fileURL)
 
 let page = SingleFilePage(text: text)                   // the HTML the previews draw
 ```
+
+`CharacterDescription` also edits two sections by item. Each returns `false`, with the text
+unchanged, when there is no such item:
+
+```swift
+var character = CharacterDescription(text: text)
+character.openQuestions[0].questions[1].answer          // nil until it's answered
+character.setAnswer("Slight", group: 0, question: 1)    // adds "  Answer: Slight" under the question
+character.canonFacts?.first?.sources                    // [.author]; canonFacts is nil when it's text only
+character.addCanonFact("Left-handed", source: .author, note: "2026-12-27")
+character.setCanonFact(at: 0, markdown: "")             // removes it, and the footnotes only it used
+```
+
+The `Answer:` line is SwiftDossier's convention: dossier-format says nothing about answers. A tool
+that decides whether questions are open should read `questions` and `isAnswered`, not `items`.
 
 `CharacterDescription` has the same `setSection` and `isEditable`. Both throw `DescriptionError`
 (`CharacterDescriptionError` is an alias of it). From `DossierCore`,

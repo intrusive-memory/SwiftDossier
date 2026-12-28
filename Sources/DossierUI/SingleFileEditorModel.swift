@@ -94,8 +94,9 @@ public struct EditorSectionRow: Sendable, Equatable, Identifiable {
 /// `markEdited` takes the name `draft.generated` holds (§9.1: "section names or front-matter keys"):
 /// the front-matter key for a field, §9.2's section name for a section.
 ///
-/// Open Questions (§9.2) is edited as a section, as raw Markdown (its `###` groups and list items),
-/// like any other: the editor adds no structure of its own.
+/// Open Questions (§9.2) and Canon & Guardrails can also be edited by item: ``questionGroups`` with
+/// ``answer(_:group:question:commit:)``, and ``canon`` with ``addCanon(_:source:note:commit:)`` and
+/// ``setCanon(at:to:commit:)``. Either section can still be set whole, as raw Markdown.
 ///
 /// No file is read or written here (SFV-1).
 @MainActor
@@ -109,6 +110,14 @@ public final class SingleFileEditorModel {
   /// The writable keys, then every other key read-only.
   public private(set) var fields: [EditorFieldRow] = []
   public private(set) var sections: [EditorSectionRow] = []
+  /// The front-matter keys and section names in `draft.generated` (§9.1): what a tool wrote and no
+  /// person has edited since.
+  public private(set) var generated: Set<String> = []
+  /// The Open Questions groups, for a character.
+  public private(set) var questionGroups: [OpenQuestionGroup] = []
+  /// The Canon & Guardrails facts, for a character. `nil` when the section can only be edited as
+  /// text.
+  public private(set) var canon: [CanonFact]?
   /// A refused change's message, by field key.
   public private(set) var fieldErrors: [String: String] = [:]
   /// A refused change's message, by section name.
@@ -221,6 +230,46 @@ public final class SingleFileEditorModel {
     }
   }
 
+  static let canonSection = "Canon & Guardrails"
+  static let questionsSection = "Open Questions"
+
+  /// Answers an open question, or removes its answer with empty text.
+  ///
+  /// - Returns: `true` when the text changed and `commit` was called.
+  @discardableResult
+  public func answer(_ answer: String, group: Int, question: Int, commit: (String) -> Void) -> Bool {
+    editSection(Self.questionsSection, commit: commit) { $0.setAnswer(answer, group: group, question: question) }
+  }
+
+  /// Adds a canon fact with a footnote for its source.
+  ///
+  /// - Returns: `true` when the text changed and `commit` was called.
+  @discardableResult
+  public func addCanon(_ text: String, source: ClaimSource, note: String, commit: (String) -> Void) -> Bool {
+    editSection(Self.canonSection, commit: commit) { $0.addCanonFact(text, source: source, note: note) }
+  }
+
+  /// Replaces a canon fact's Markdown, or removes the fact with empty text.
+  ///
+  /// - Returns: `true` when the text changed and `commit` was called.
+  @discardableResult
+  public func setCanon(at index: Int, to markdown: String, commit: (String) -> Void) -> Bool {
+    editSection(Self.canonSection, commit: commit) { $0.setCanonFact(at: index, markdown: markdown) }
+  }
+
+  private func editSection(
+    _ name: String, commit: (String) -> Void, _ edit: (inout CharacterDescription) -> Bool
+  ) -> Bool {
+    sectionErrors[name] = nil
+    guard kind == .character, problem == nil else { return false }
+    return apply(report: { self.sectionErrors[name] = $0 }, commit: commit) {
+      var edited = CharacterDescription(text: self.text)
+      guard edit(&edited), edited.text != self.text else { return self.text }
+      try edited.markEdited(name)
+      return edited.text
+    }
+  }
+
   /// Runs an edit; commits and rebuilds when it changed the text, reports its error otherwise.
   private func apply(report: (String) -> Void, commit: (String) -> Void, _ edit: () throws -> String) -> Bool {
     do {
@@ -264,8 +313,15 @@ public final class SingleFileEditorModel {
     guard problem == nil else {
       fields = []
       sections = []
+      generated = []
+      questionGroups = []
+      canon = nil
       return
     }
+    let entries = character?.frontMatter?["draft"]?.objectValue?["generated"]?.arrayValue ?? []
+    generated = Set(entries.compactMap(\.stringValue))
+    questionGroups = character?.openQuestions ?? []
+    canon = character?.canonFacts
     fields = buildFields()
     sections = buildSections()
   }

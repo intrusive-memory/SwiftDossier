@@ -82,4 +82,50 @@ struct RealProjectRoundTripTests {
     #expect(!description.isEditable(key: "aliases"))
     #expect(description.isEditable(key: "age"))
   }
+
+  /// Every character file of the project, read and edited in memory only.
+  @Test("Answering, and adding and removing a canon fact, gives every file back as it was")
+  func itemEditsAreReversible() throws {
+    let project = try #require(ProcessInfo.processInfo.environment["DOSSIER_ACCEPTANCE_PROJECT"])
+    let folder = URL(fileURLWithPath: project).appendingPathComponent("characters")
+    let bundles = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+      .filter { $0.pathExtension == "dossier" }
+    var questions = 0
+    var facts = 0
+    var textOnly = 0
+    for bundle in bundles {
+      guard let source = try? String(contentsOf: bundle.appendingPathComponent("CHARACTER.md"), encoding: .utf8) else { continue }
+      let name = bundle.lastPathComponent
+      var description = CharacterDescription(text: source)
+      for (index, group) in description.openQuestions.enumerated() {
+        for question in group.questions where !question.isAnswered {
+          questions += 1
+          #expect(description.text == source)
+          _ = description.setAnswer("Marker", group: index, question: question.index)
+          let diff = SectionEditTests.lineDiff(source, description.text)
+          #expect(diff.removed.isEmpty && diff.inserted.count == 1, "\(name): question \(question.index)")
+          #expect(description.openQuestions[index].questions.first { $0.index == question.index }?.answer == "Marker")
+          _ = description.setAnswer("", group: index, question: question.index)
+          #expect(description.text == source, "\(name): question \(question.index)")
+        }
+      }
+      guard let canon = description.canonFacts else {
+        textOnly += 1
+        continue
+      }
+      guard !canon.isEmpty else { continue }
+      for fact in canon {
+        facts += 1
+        _ = description.setCanonFact(at: fact.index, markdown: fact.markdown)
+        #expect(description.text == source, "\(name): fact \(fact.index)")
+      }
+      let added = description.addCanonFact("Marker", source: .author, note: "2026-01-01")
+      #expect(added && description.canonFacts?.count == canon.count + 1, "\(name)")
+      _ = description.setCanonFact(at: canon.count, markdown: "")
+      #expect(description.canonFacts == canon, "\(name)")
+      let diff = SectionEditTests.lineDiff(source, description.text)
+      #expect((diff.removed + diff.inserted).allSatisfy { $0.allSatisfy(\.isWhitespace) }, "\(name)")
+    }
+    print("ITEM EDITS: \(bundles.count) bundles, \(questions) open questions, \(facts) canon facts, \(textOnly) text only")
+  }
 }

@@ -179,45 +179,8 @@ public struct CharacterDescription: Sendable {
   /// file, which is inside this section when it comes last. A definition and its indented
   /// continuation lines aren't a question; any other text is, so a `None.` makes a group non-empty.
   public var openQuestions: [OpenQuestionGroup] {
-    var groups: [(name: String?, items: [String])] = []
-    var fence = CodeFence()
-    var inDefinition = false
-    var inItem = false
-    for section in sections where CharacterDocument.heading(section.heading, matches: "Open Questions") {
-      for rawLine in section.content.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
-        let line = String(rawLine)
-        let isCode = fence.isCode(line)
-        if !isCode, line.hasPrefix("### ") {
-          groups.append((line.dropFirst(4).trimmingCharacters(in: .whitespaces), []))
-          (inDefinition, inItem) = (false, false)
-          continue
-        }
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        if !isCode, Footnotes.isDefinition(line) {
-          (inDefinition, inItem) = (true, false)
-          continue
-        }
-        if trimmed.isEmpty {
-          continue
-        }
-        if !isCode, inDefinition, line.hasPrefix("    ") || line.hasPrefix("\t") {
-          continue
-        }
-        inDefinition = false
-        if groups.isEmpty { groups.append((nil, [])) }
-        let last = groups.count - 1
-        if !isCode, let item = Self.listItemText(line) {
-          groups[last].items.append(item)
-          inItem = true
-        } else if inItem, isCode || line.first == " " || line.first == "\t" {
-          groups[last].items[groups[last].items.count - 1] += "\n" + trimmed
-        } else {
-          groups[last].items.append(trimmed)
-          inItem = isCode
-        }
-      }
-    }
-    return groups.map { OpenQuestionGroup(name: $0.name, items: $0.items) }
+    OpenQuestionScanner.groups(in: SectionEditor.lines(of: body))
+      .map { OpenQuestionGroup(name: $0.name, items: $0.items.map(\.text)) }
   }
 
   // MARK: Write
@@ -249,20 +212,5 @@ public struct CharacterDescription: Sendable {
   /// An empty block is an empty mapping.
   func frontMatterMapping() throws -> Node.Mapping {
     try editor.mapping()
-  }
-
-  /// A list item's text, without its marker. `nil` when the line isn't one.
-  private static func listItemText(_ line: String) -> String? {
-    let trimmed = line.drop { $0 == " " }
-    guard line.count - trimmed.count <= 3 else { return nil }
-    if let first = trimmed.first, "-*+".contains(first), trimmed.dropFirst().first == " " {
-      return trimmed.dropFirst(2).trimmingCharacters(in: .whitespaces)
-    }
-    let digits = trimmed.prefix { $0.isASCII && $0.isNumber }
-    let rest = trimmed.dropFirst(digits.count)
-    if !digits.isEmpty, let mark = rest.first, mark == "." || mark == ")", rest.dropFirst().first == " " {
-      return rest.dropFirst(2).trimmingCharacters(in: .whitespaces)
-    }
-    return nil
   }
 }

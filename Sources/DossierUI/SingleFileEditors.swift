@@ -3,8 +3,12 @@ import SwiftUI
 /// A character file's editor over the host's text (SFV-9). It reads and writes no file: every
 /// change is made through the model (see ``SingleFileEditorModel``) and then set on `text`.
 ///
-/// The writable fields are the front-matter keys `fields.json` takes plus `role`; every other key is
-/// listed read-only. There is one editor for each §9.2 section.
+/// Laid out as the page's Profile tab, in its colors: the facts in two columns, the logline, the
+/// sample line, Open Questions with an answer box each, the sections, and the canon facts with their
+/// sources. A value a tool generated has a ✦ until a person edits it (`draft.generated`, §9.1). The
+/// writable fields are the front-matter keys `fields.json` takes plus `role`; every other key is
+/// listed read-only under **Other front matter**. A host adds what only it knows with
+/// ``SwiftUICore/View/editorFieldNotes(_:)`` and ``SwiftUICore/View/suggestionProvider(_:)``.
 public struct CharacterEditor: View {
   /// The label and SF Symbol for hosts (SFV-3).
   public static let identity = SingleFileViewIdentity.characterEditor
@@ -21,7 +25,7 @@ public struct CharacterEditor: View {
   }
 
   public var body: some View {
-    SingleFileEditorForm(model: model, text: $text, idPrefix: "character", context: context)
+    CharacterProfileForm(model: model, text: $text)
   }
 }
 
@@ -47,7 +51,7 @@ public struct LocationEditor: View {
   }
 }
 
-/// The form both editors draw. All logic is in the model.
+/// The form the location editor draws. All logic is in the model.
 private struct SingleFileEditorForm: View {
   let model: SingleFileEditorModel
   @Binding var text: String
