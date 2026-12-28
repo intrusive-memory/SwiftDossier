@@ -166,6 +166,8 @@ public struct SuggestiveTextEditor: View {
   private let identifier: String
   private let onAccept: ((String) -> Void)?
   private let onFocusLost: (() -> Void)?
+  /// The least height of a box that grows with its text; `nil` for one the host sizes.
+  var growsFrom: CGFloat?
   @Environment(\.suggestionProvider) private var environmentProvider
   @State private var model: SuggestionModel
   @FocusState private var focused: Bool
@@ -196,7 +198,7 @@ public struct SuggestiveTextEditor: View {
 
   public var body: some View {
     VStack(alignment: .leading, spacing: 4) {
-      TextEditor(text: $text)
+      box
         .focused($focused)
         .overlay(alignment: .topLeading) { ghost }
         .onKeyPress(.tab) {
@@ -219,6 +221,22 @@ public struct SuggestiveTextEditor: View {
         }
         .accessibilityIdentifier(identifier)
       controls
+    }
+  }
+
+  /// The text editor. A growing one takes its height from its own text, laid out unseen behind it:
+  /// a `TextEditor` in a scroll view has no height of its own.
+  @ViewBuilder private var box: some View {
+    if let growsFrom {
+      Text((Self.isBlank(text) ? model.suggestion ?? "" : text) + " ")
+        .padding(.horizontal, 5)
+        .padding(.vertical, 2)
+        .frame(maxWidth: .infinity, minHeight: growsFrom, alignment: .topLeading)
+        .hidden()
+        .accessibilityHidden(true)
+        .overlay { TextEditor(text: $text) }
+    } else {
+      TextEditor(text: $text)
     }
   }
 

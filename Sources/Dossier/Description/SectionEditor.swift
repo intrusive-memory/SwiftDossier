@@ -132,7 +132,7 @@ enum SectionEditor {
     return all[first...last].map { Substring($0 + lineBreak) }
   }
 
-  private static func withoutBreak(_ line: Substring) -> Substring {
+  static func withoutBreak(_ line: Substring) -> Substring {
     guard let last = line.last, last.isNewline else { return line }
     return line.dropLast()
   }
