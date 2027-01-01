@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.11.0
+
+### Added
+
+- Open questions one by one (Dossier). `OpenQuestionGroup.questions` gives each `OpenQuestion` with its `answer`, and `CharacterDescription.setAnswer(_:group:question:)` answers one or removes its answer. An answer is an indented `Answer: …` line under the question's list item. dossier-format doesn't define one, so this is SwiftDossier's convention. A lone "None." isn't a question; `items` still has everything as written.
+- Canon facts one by one (Dossier). `CharacterDescription.canonFacts` gives each `CanonFact` with its sources (`ClaimSource`: Stated, Inferred, Author) and footnotes, `addCanonFact(_:source:note:)` adds one with its footnote, and `setCanonFact(at:markdown:)` changes or removes one, with the footnotes only it used. `canonFacts` is `nil` for a section that has headings, code, tables or quotes, which can only be edited as text.
+- `.editorFieldNotes(_:)` (DossierUI): the host's line under a `CharacterEditor` field, as an `EditorFieldNote`.
+
+### Changed
+
+- `CharacterEditor` (DossierUI) is laid out as the page's Profile tab, in the colors of `tokens.json` and the page's serif: the facts in two columns, Open Questions with an answer box each, canon facts as cards with their source, and ✦ on each value in `draft.generated` until a person edits it. Section boxes grow with their text. Keys with no place in the layout are under **Other front matter**. It's a scroll view of its own, not a `Form`. The initializer and the `field.<key>` and `section.<name>` identifiers are unchanged. `LocationEditor` is unchanged.
+
 ## 0.10.0
 
 Implements dossier-format 3.0.0 (UD32, UD37, DF-101, DF-102).
